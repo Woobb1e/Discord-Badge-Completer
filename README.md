@@ -7,8 +7,6 @@
 
 </div>
 
-A userscript for the **Discord desktop app** that farms the Game Time, Game Variety, and Streaming profile badges by sending game-session data through the same analytics pipeline the Discord client uses. Built by **woobbie**.
-
 ---
 
 ## What It Farms
