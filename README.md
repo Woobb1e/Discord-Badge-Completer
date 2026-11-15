@@ -1,17 +1,5 @@
 # Badge Completer
 
-
----
-
-## What It Farms
-
-| Badge            | How                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------- |
-| **Game Time**    | Backdated play sessions posted in chunks toward your target (tiers: 1h → 5,000h). 300h runs in seconds. |
-| **Game Variety** | Sessions across up to 100 detectable games (tiers: 2 → 100 games).                                      |
-
----
-
 ## How to Run
 
 1. In Discord, enable **Settings → Privacy & Safety → Use data to personalize my Discord experience** - without this, the pipeline ignores all events.
@@ -27,7 +15,7 @@
 
 ## Notes
 
-- Badges do **not** update instantly - Discord processes the data on a nightly pass, so expect progress within ~24 hours.
+- Badges do **not** update instantly it takes 24 to 48 hours.
 
 ---
 
