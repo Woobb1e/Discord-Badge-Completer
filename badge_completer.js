@@ -41,7 +41,7 @@
 
   const CONFIG = {
     NAME: "BadgeCompleter",
-    VERSION: "v1.0.0",
+    VERSION: "v1.2.0",
     THEME: "#5865F2",
     SUCCESS: "#3BA55C",
     WARN: "#faa61a",
@@ -64,10 +64,6 @@
     MIN_DURATION_MS: 60 * 1000,
     MAX_BACKDATE_MS: 24 * 60 * 60 * 1000,
     TOKEN_MAX_AGE: 12 * 60 * 60 * 1000,
-
-    STREAM_TICK_MS: 60 * 1000,
-    STREAM_HOURS_PER_TICK: 10,
-    MAX_STREAM_FAILURES: 10,
 
     MAX_LOG_ITEMS: 60,
   };
@@ -289,13 +285,9 @@
   /* ── icons ──────────────────────────────────────────────────── */
 
   const ICONS = {
-    BOLT: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>`,
-
     STOP: `<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="1.5"/></svg>`,
 
     TROPHY: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6v2H3v3c0 2.6 1.9 4.4 4.4 4.9A6 6 0 0 0 11 15.9V19H8v3h8v-3h-3v-3.1a6 6 0 0 0 3.6-3.99C19.1 11.4 21 9.6 21 7V4h-3V2zM5 7V6h1v3.8A2.7 2.7 0 0 1 5 7zm14 0a2.7 2.7 0 0 1-1 2.8V6h1v1z"/></svg>`,
-
-    CAM: `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>`,
 
     GITHUB: `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`,
 
@@ -308,7 +300,6 @@
     System: ["SYS", "tag-sys"],
     Time: ["TIME", "tag-time"],
     Variety: ["VAR", "tag-var"],
-    Stream: ["STREAM", "tag-stream"],
     Catalog: ["CAT", "tag-cat"],
     Farmer: ["FARM", "tag-farm"],
     Network: ["NET", "tag-net"],
@@ -336,544 +327,483 @@
 
       this.root.innerHTML = `
         <style>
-          #bc-ui,
-          #bc-bubble {
-            --bc-panel: rgba(18, 21, 33, .55);
-            --bc-panel-2: rgba(28, 32, 48, .6);
-            --bc-line: rgba(255, 255, 255, .08);
-            --bc-line-2: rgba(255, 255, 255, .16);
-            --bc-text: #eef1fa;
-            --bc-faint: rgba(238, 241, 250, .45);
-            --bc-accent: #5865F2;
-            font-family: 'gg sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-          }
-
-          #bc-ui {
-            position: fixed;
-            top: 32px;
-            right: 20px;
-            width: 380px;
-            max-height: 78vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            z-index: 1002;
-
-            background:
-              linear-gradient(165deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 30%),
-              linear-gradient(180deg, rgba(21, 24, 38, .92) 0%, rgba(13, 15, 24, .87) 100%);
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            backdrop-filter: blur(16px) saturate(180%);
-
-            color: var(--bc-text);
-            border: 1px solid var(--bc-line);
-            border-radius: 0;
-            box-shadow:
-              0 20px 50px rgba(0, 0, 0, .6),
-              0 2px 8px rgba(0, 0, 0, .35),
-              inset 0 1px 0 rgba(255, 255, 255, .07);
-
-            animation: bcIn .4s cubic-bezier(.2, .9, .25, 1.04) both;
-            user-select: none;
-          }
-
-          @keyframes bcIn {
-            from {
-              opacity: 0;
-              transform: translateY(14px) scale(.97);
+            #bc-ui,
+            #bc-bubble {
+              --bc-bg: #313338;
+              --bc-elev: #2b2d31;
+              --bc-deep: #1e1f22;
+              --bc-line: rgba(255, 255, 255, .06);
+              --bc-text: #dbdee1;
+              --bc-muted: #949ba4;
+              --bc-accent: #5865f2;
+              font-family: 'gg sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
-            to {
-              opacity: 1;
-              transform: none;
+
+            #bc-ui {
+              position: fixed;
+              top: 32px;
+              right: 20px;
+              width: 380px;
+              max-height: 78vh;
+              display: flex;
+              flex-direction: column;
+              overflow: hidden;
+              z-index: 1002;
+
+              background: var(--bc-bg);
+              color: var(--bc-text);
+              border: 1px solid rgba(0, 0, 0, .4);
+              border-radius: 8px;
+              box-shadow: 0 8px 16px rgba(0, 0, 0, .24);
+
+              animation: bcIn .15s ease both;
+              user-select: none;
             }
-          }
 
-          #bc-head {
-            flex: 0 0 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 0 12px 0 14px;
-
-            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01));
-            border-bottom: 1px solid var(--bc-line);
-            cursor: grab;
-            transition: background .2s ease;
-          }
-
-          #bc-head.dragging {
-            cursor: grabbing;
-            background: rgba(88, 101, 242, .14);
-          }
-
-          #bc-title {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: .2px;
-            line-height: 1;
-            color: #fff;
-            white-space: nowrap;
-          }
-
-          #bc-title svg {
-            color: var(--bc-accent);
-            filter: drop-shadow(0 0 7px rgba(88, 101, 242, .7));
-          }
-
-          .title-stack {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 3px;
-            min-width: 0;
-          }
-
-          .title-credit {
-            padding-left: 1px;
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: .5px;
-            line-height: 1;
-            color: rgba(255, 255, 255, .42);
-            white-space: nowrap;
-          }
-
-          .title-credit span {
-            color: var(--bc-accent);
-          }
-
-          .version-badge {
-            margin-left: 2px;
-            padding: 2px 7px;
-            border: 1px solid var(--bc-line);
-            border-radius: 0;
-            background: var(--bc-panel);
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: .4px;
-            color: var(--bc-faint);
-            white-space: nowrap;
-          }
-
-          #bc-controls {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-          }
-
-          .ctrl-btn {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 6px 10px;
-            border: 1px solid var(--bc-line);
-            border-radius: 0;
-            background: var(--bc-panel);
-            font-size: 10.5px;
-            font-weight: 800;
-            letter-spacing: .6px;
-            color: var(--bc-faint);
-            cursor: pointer;
-            transition: all .18s ease;
-          }
-
-          .ctrl-btn:hover {
-            background: var(--bc-panel-2);
-            border-color: var(--bc-line-2);
-            color: #fff;
-          }
-
-          .ctrl-stop {
-            color: #f23f43;
-            border-color: rgba(242, 63, 67, .35);
-            background: rgba(242, 63, 67, .12);
-          }
-
-          .ctrl-stop:hover {
-            background: rgba(242, 63, 67, .22);
-            border-color: rgba(242, 63, 67, .55);
-            color: #ff8a8d;
-          }
-
-          #bc-body {
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 12px;
-          }
-
-          #bc-ui ::-webkit-scrollbar {
-            width: 6px;
-          }
-
-          #bc-ui ::-webkit-scrollbar-track {
-            background: transparent;
-          }
-
-          #bc-ui ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, .1);
-            border-radius: 0;
-          }
-
-          .bc-note {
-            padding: 9px 11px;
-            border: 1px solid rgba(88, 101, 242, .3);
-            border-radius: 0;
-            background: rgba(88, 101, 242, .1);
-            font-size: 10.5px;
-            font-weight: 600;
-            line-height: 1.5;
-            color: rgba(238, 241, 250, .75);
-          }
-
-          .bc-note strong {
-            color: #fff;
-          }
-
-          .bc-stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 8px;
-          }
-
-          .bc-stat {
-            box-sizing: border-box;
-            height: 78px;
-            padding: 10px 12px;
-            border: 1px solid var(--bc-line);
-            border-radius: 0;
-            background: var(--bc-panel);
-            overflow: hidden;
-          }
-
-          .bc-stat-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: .8px;
-            text-transform: uppercase;
-            color: var(--bc-faint);
-          }
-
-          .bc-stat-label svg {
-            width: 12px;
-            height: 12px;
-            color: var(--bc-accent);
-          }
-
-          .bc-stat-value {
-            margin-top: 4px;
-            height: 22px;
-            line-height: 22px;
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: .2px;
-            color: #fff;
-            font-variant-numeric: tabular-nums;
-          }
-
-          .bc-stat-sub {
-            margin-top: 2px;
-            height: 12px;
-            line-height: 12px;
-            font-size: 9.5px;
-            font-weight: 600;
-            color: var(--bc-faint);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-
-          .bc-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-          }
-
-          .bc-row {
-            box-sizing: border-box;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 0 11px;
-            border: 1px solid var(--bc-line);
-            border-radius: 0;
-            background: var(--bc-panel);
-          }
-
-          .bc-row-label {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--bc-text);
-          }
-
-          .bc-row input {
-            box-sizing: border-box;
-            width: 92px;
-            height: 28px;
-            padding: 0 6px;
-            border: 1px solid rgba(255, 255, 255, .45);
-            border-radius: 0;
-            background: #ffffff;
-            color: #0d0f18;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-            outline: none;
-            font-family: inherit;
-            font-variant-numeric: tabular-nums;
-          }
-
-          .bc-row input:focus {
-            border-color: var(--bc-accent);
-          }
-
-          .bc-row input::-webkit-outer-spin-button,
-          .bc-row input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-          }
-
-          .bc-actions {
-            display: flex;
-            gap: 8px;
-          }
-
-          .bc-btn {
-            flex: 1;
-            box-sizing: border-box;
-            height: 42px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            padding: 0 12px;
-            border: 1px solid transparent;
-            border-radius: 0;
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: .4px;
-            cursor: pointer;
-            font-family: inherit;
-            color: #fff;
-            transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
-          }
-
-          .bc-btn svg {
-            width: 14px;
-            height: 14px;
-          }
-
-          .bc-btn.time {
-            background: linear-gradient(135deg, #5865F2 0%, #4a53dd 55%, #3e48c5 100%);
-            box-shadow: 0 6px 18px rgba(88, 101, 242, .4);
-          }
-
-          .bc-btn.variety {
-            background: linear-gradient(135deg, #23a55a 0%, #1d8b4c 60%, #16703d 100%);
-            box-shadow: 0 6px 18px rgba(35, 165, 90, .35);
-          }
-
-          .bc-btn.stream {
-            background: linear-gradient(135deg, #a358f2 0%, #8a46d4 60%, #6f35ad 100%);
-            box-shadow: 0 6px 18px rgba(163, 88, 242, .35);
-          }
-
-          .bc-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(88, 101, 242, .5), inset 0 0 0 1px rgba(255, 255, 255, .16);
-          }
-
-          .bc-btn:disabled {
-            opacity: .45;
-            cursor: not-allowed;
-          }
-
-          #bc-logs {
-            flex: 0 0 172px;
-            box-sizing: border-box;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 8px 12px 10px;
-            border-top: 1px solid rgba(88, 101, 242, .35);
-            border-left: 1px solid rgba(88, 101, 242, .2);
-            background: rgba(3, 5, 12, .62);
-            box-shadow: inset 0 10px 18px -12px rgba(0, 0, 0, .8);
-            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
-            font-size: 10.5px;
-            line-height: 1.75;
-          }
-
-          #bc-logs::before {
-            content: "SYSTEM LOG";
-            display: block;
-            margin: 2px 0 6px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid rgba(255, 255, 255, .1);
-            font-size: 8.5px;
-            font-weight: 800;
-            letter-spacing: 1.2px;
-            color: rgba(139, 152, 242, .85);
-          }
-
-          .log-item {
-            display: flex;
-            gap: 8px;
-            white-space: pre-wrap;
-            word-break: break-word;
-            animation: bcLog .18s ease both;
-          }
-
-          @keyframes bcLog {
-            from {
-              opacity: 0;
-              transform: translateY(3px);
+            @keyframes bcIn {
+              from { opacity: 0; }
+              to { opacity: 1; }
             }
-          }
 
-          .log-ts {
-            flex-shrink: 0;
-            color: rgba(255, 255, 255, .28);
-            font-size: 9.5px;
-            line-height: 1.9;
-          }
+            #bc-head {
+              flex: 0 0 48px;
+              height: 48px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 8px;
+              padding: 0 12px 0 16px;
+              border-bottom: 1px solid var(--bc-line);
+              cursor: grab;
+              transition: background .15s ease;
+            }
 
-          .log-tag {
-            flex-shrink: 0;
-            font-weight: 800;
-            white-space: pre;
-            margin-right: 1px;
-          }
+            #bc-head.dragging {
+              cursor: grabbing;
+              background: rgba(88, 101, 242, .08);
+            }
 
-          .tag-sys { color: #8b98f2; }
-          .tag-time { color: #4ade80; }
-          .tag-var { color: #2dd4bf; }
-          .tag-stream { color: #c084fc; }
-          .tag-cat { color: #60a5fa; }
-          .tag-farm { color: #94a3b8; }
-          .tag-net { color: #fbbf24; }
+            #bc-title {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              font-size: 15px;
+              font-weight: 600;
+              line-height: 1;
+              color: #f2f3f5;
+              white-space: nowrap;
+            }
 
-          .log-msg {
-            flex: 1 1 auto;
-            min-width: 0;
-          }
+            #bc-title svg {
+              color: var(--bc-accent);
+            }
 
-          .log-count {
-            flex: 0 0 auto;
-            margin-top: 2px;
-            padding: 1px 5px;
-            border: 1px solid rgba(255, 255, 255, .2);
-            background: rgba(255, 255, 255, .08);
-            font-size: 8px;
-            font-weight: 800;
-            line-height: 1.6;
-            color: #fff;
-          }
+            .title-stack {
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              gap: 3px;
+              min-width: 0;
+            }
 
-          .log-divider {
-            margin: 5px 0 3px;
-            padding-top: 4px;
-            border-top: 1px dashed rgba(139, 152, 242, .35);
-            text-align: center;
-            font-size: 8.5px;
-            font-weight: 800;
-            letter-spacing: 1.2px;
-            color: rgba(139, 152, 242, .8);
-          }
+            .title-credit {
+              padding-left: 1px;
+              font-size: 10px;
+              font-weight: 500;
+              line-height: 1;
+              color: var(--bc-muted);
+              white-space: nowrap;
+            }
 
-          .c-info { color: #b5bcde; }
-          .c-success { color: #4ade80; }
-          .c-warn { color: #fbbf24; }
-          .c-err { color: #f87171; }
+            .title-credit span {
+              color: #dbdee1;
+            }
 
-          #bc-footer {
-            flex: 0 0 32px;
-            height: 32px;
-            display: flex;
-            align-items: stretch;
-            gap: 0;
-            border-top: 1px solid var(--bc-line);
-            background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01));
-          }
+            .version-badge {
+              padding: 2px 6px;
+              border-radius: 3px;
+              background: var(--bc-elev);
+              font-size: 10px;
+              font-weight: 600;
+              line-height: 1.4;
+              color: var(--bc-muted);
+              white-space: nowrap;
+            }
 
-          .bc-link {
-            flex: 1 1 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .8px;
-            text-transform: uppercase;
-            color: rgba(238, 241, 250, .55);
-            text-decoration: none;
-            transition: background .18s ease, color .18s ease;
-          }
+            #bc-controls {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            }
 
-          .bc-link svg {
-            width: 13px;
-            height: 13px;
-            flex: 0 0 auto;
-            transition: color .18s ease, filter .18s ease;
-          }
+            .ctrl-btn {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+              padding: 6px 10px;
+              border: none;
+              border-radius: 4px;
+              background: var(--bc-elev);
+              font-size: 11px;
+              font-weight: 600;
+              color: #b5bac1;
+              cursor: pointer;
+              transition: background .15s ease, color .15s ease;
+            }
 
-          .bc-link + .bc-link {
-            border-left: 1px solid var(--bc-line);
-          }
+            .ctrl-btn:hover {
+              background: #35373c;
+              color: #fff;
+            }
 
-          .bc-link:hover {
-            background: rgba(88, 101, 242, .14);
-            color: #fff;
-          }
+            .ctrl-stop {
+              color: #f23f43;
+              background: rgba(242, 63, 67, .1);
+            }
 
-          .bc-link:hover svg {
-            color: var(--bc-accent);
-            filter: drop-shadow(0 0 6px rgba(88, 101, 242, .7));
-          }
+            .ctrl-stop:hover {
+              background: rgba(242, 63, 67, .2);
+              color: #f23f43;
+            }
 
-          #bc-bubble {
-            position: fixed;
-            top: 32px;
-            right: 20px;
-            z-index: 1002;
-            display: none;
-            align-items: center;
-            gap: 7px;
-            padding: 10px 16px;
-            border: 1px solid var(--bc-line-2);
-            border-radius: 0;
-            background: linear-gradient(180deg, rgba(21, 24, 38, .95), rgba(13, 15, 24, .9));
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            backdrop-filter: blur(16px) saturate(180%);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .3px;
-            cursor: pointer;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
-          }
+            #bc-body {
+              flex: 1 1 auto;
+              min-height: 0;
+              overflow-y: auto;
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+              padding: 14px 16px;
+            }
 
-          #bc-bubble.show {
-            display: flex;
-            animation: bcIn .3s ease both;
-          }
+            #bc-ui ::-webkit-scrollbar {
+              width: 8px;
+            }
 
-          #bc-bubble svg {
-            color: var(--bc-accent);
-          }
+            #bc-ui ::-webkit-scrollbar-track {
+              background: transparent;
+            }
+
+            #bc-ui ::-webkit-scrollbar-thumb {
+              background: #1a1b1e;
+              border-radius: 4px;
+            }
+
+            .bc-note {
+              padding: 10px 12px;
+              border-radius: 8px;
+              background: var(--bc-elev);
+              font-size: 11px;
+              font-weight: 500;
+              line-height: 1.5;
+              color: #b5bac1;
+            }
+
+            .bc-note strong {
+              color: #f2f3f5;
+              font-weight: 600;
+            }
+
+            .bc-stats {
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 8px;
+            }
+
+            .bc-stat {
+              box-sizing: border-box;
+              height: 78px;
+              padding: 10px 12px;
+              border-radius: 8px;
+              background: var(--bc-elev);
+              overflow: hidden;
+            }
+
+            .bc-stat-label {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              font-size: 10px;
+              font-weight: 700;
+              text-transform: uppercase;
+              color: var(--bc-muted);
+            }
+
+            .bc-stat-value {
+              margin-top: 6px;
+              height: 24px;
+              line-height: 24px;
+              font-size: 18px;
+              font-weight: 700;
+              color: #f2f3f5;
+              font-variant-numeric: tabular-nums;
+            }
+
+            .bc-stat-sub {
+              margin-top: 2px;
+              height: 14px;
+              line-height: 14px;
+              font-size: 10px;
+              font-weight: 500;
+              color: var(--bc-muted);
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            .bc-controls {
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+            }
+
+            .bc-row {
+              box-sizing: border-box;
+              height: 44px;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 10px;
+              padding: 0 12px;
+              border-radius: 8px;
+              background: var(--bc-elev);
+            }
+
+            .bc-row-label {
+              font-size: 12px;
+              font-weight: 500;
+              color: var(--bc-text);
+            }
+
+            .bc-row input {
+              box-sizing: border-box;
+              width: 92px;
+              height: 32px;
+              padding: 0 8px;
+              border: 1px solid transparent;
+              border-radius: 4px;
+              background: var(--bc-deep);
+              color: #f2f3f5;
+              font-size: 14px;
+              font-weight: 600;
+              text-align: center;
+              outline: none;
+              font-family: inherit;
+              font-variant-numeric: tabular-nums;
+              transition: border-color .15s ease;
+            }
+
+            .bc-row input:focus {
+              border-color: var(--bc-accent);
+            }
+
+            .bc-row input::-webkit-outer-spin-button,
+            .bc-row input::-webkit-inner-spin-button {
+              -webkit-appearance: none;
+              margin: 0;
+            }
+
+            .bc-actions {
+              display: flex;
+              gap: 8px;
+            }
+
+            .bc-btn {
+              flex: 1;
+              box-sizing: border-box;
+              height: 40px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 7px;
+              padding: 0 12px;
+              border: none;
+              border-radius: 8px;
+              font-size: 13px;
+              font-weight: 600;
+              cursor: pointer;
+              font-family: inherit;
+              color: #fff;
+              transition: background .15s ease, opacity .15s ease;
+            }
+
+            .bc-btn.time {
+              background: var(--bc-accent);
+            }
+
+            .bc-btn.time:hover:not(:disabled) {
+              background: #4752c4;
+            }
+
+            .bc-btn.variety {
+              background: #248046;
+            }
+
+            .bc-btn.variety:hover:not(:disabled) {
+              background: #1a6334;
+            }
+
+            .bc-btn:disabled {
+              opacity: .5;
+              cursor: not-allowed;
+            }
+
+            #bc-logs {
+              flex: 0 0 172px;
+              box-sizing: border-box;
+              min-height: 0;
+              overflow-y: auto;
+              padding: 10px 16px 12px;
+              border-top: 1px solid var(--bc-line);
+              background: var(--bc-deep);
+              font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+              font-size: 10.5px;
+              line-height: 1.7;
+            }
+
+            #bc-logs::before {
+              content: "SYSTEM LOG";
+              display: block;
+              margin: 0 0 6px;
+              padding-bottom: 5px;
+              border-bottom: 1px solid var(--bc-line);
+              font-size: 9px;
+              font-weight: 700;
+              letter-spacing: .04em;
+              color: var(--bc-muted);
+            }
+
+            .log-item {
+              display: flex;
+              gap: 8px;
+              white-space: pre-wrap;
+              word-break: break-word;
+            }
+
+            .log-ts {
+              flex-shrink: 0;
+              color: rgba(255, 255, 255, .28);
+              font-size: 9.5px;
+              line-height: 1.8;
+            }
+
+            .log-tag {
+              flex-shrink: 0;
+              font-weight: 700;
+              white-space: pre;
+              margin-right: 1px;
+            }
+
+            .tag-sys { color: #8ea1e1; }
+            .tag-time { color: #23a55a; }
+            .tag-var { color: #00a8fc; }
+            .tag-cat { color: #f0b232; }
+            .tag-farm { color: #b5bac1; }
+            .tag-net { color: #faa61a; }
+
+            .log-msg {
+              flex: 1 1 auto;
+              min-width: 0;
+            }
+
+            .log-count {
+              flex: 0 0 auto;
+              margin-top: 2px;
+              padding: 1px 5px;
+              border-radius: 3px;
+              background: #35373c;
+              font-size: 8px;
+              font-weight: 700;
+              line-height: 1.6;
+              color: #dbdee1;
+            }
+
+            .log-divider {
+              margin: 5px 0 3px;
+              padding-top: 4px;
+              border-top: 1px solid var(--bc-line);
+              text-align: center;
+              font-size: 9px;
+              font-weight: 700;
+              letter-spacing: .04em;
+              color: var(--bc-muted);
+            }
+
+            .c-info { color: #b5bac1; }
+            .c-success { color: #23a55a; }
+            .c-warn { color: #f0b232; }
+            .c-err { color: #f23f43; }
+
+            #bc-footer {
+              flex: 0 0 36px;
+              height: 36px;
+              display: flex;
+              align-items: stretch;
+              gap: 0;
+              border-top: 1px solid var(--bc-line);
+              background: var(--bc-bg);
+            }
+
+            .bc-link {
+              flex: 1 1 0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 7px;
+              font-size: 12px;
+              font-weight: 600;
+              color: var(--bc-muted);
+              text-decoration: none;
+              transition: background .15s ease, color .15s ease;
+            }
+
+            .bc-link svg {
+              width: 14px;
+              height: 14px;
+              flex: 0 0 auto;
+            }
+
+            .bc-link + .bc-link {
+              border-left: 1px solid var(--bc-line);
+            }
+
+            .bc-link:hover {
+              background: rgba(88, 101, 242, .1);
+              color: #dbdee1;
+            }
+
+            .bc-link:hover svg {
+              color: var(--bc-accent);
+            }
+
+            #bc-bubble {
+              position: fixed;
+              top: 32px;
+              right: 20px;
+              z-index: 1002;
+              display: none;
+              align-items: center;
+              gap: 7px;
+              padding: 10px 14px;
+              border: 1px solid rgba(0, 0, 0, .4);
+              border-radius: 8px;
+              background: var(--bc-bg);
+              color: #f2f3f5;
+              font-size: 13px;
+              font-weight: 600;
+              cursor: pointer;
+              box-shadow: 0 8px 16px rgba(0, 0, 0, .24);
+            }
+
+            #bc-bubble.show {
+              display: flex;
+              animation: bcIn .15s ease both;
+            }
+
+            #bc-bubble svg {
+              color: var(--bc-accent);
+            }
+
         </style>
 
         <div id="bc-head">
@@ -914,15 +844,13 @@
           <div class="bc-note">
             Requires the <strong>desktop app</strong> and
             <strong>Settings → Privacy &amp; Safety → Use data to personalize
-            my Discord experience</strong> turned ON. STREAM FARM also needs
-            you <strong>live in a voice channel with a viewer</strong>. Badges
+            my Discord experience</strong> turned ON. Badges
             update on Discord's nightly pass (~24h).
           </div>
 
           <div class="bc-stats">
             <div class="bc-stat">
               <div class="bc-stat-label">
-                ${ICONS.TROPHY}
                 Game Time
               </div>
 
@@ -943,7 +871,6 @@
 
             <div class="bc-stat">
               <div class="bc-stat-label">
-                ${ICONS.BOLT}
                 Variety
               </div>
 
@@ -961,27 +888,6 @@
                 games credited this run
               </div>
             </div>
-
-            <div class="bc-stat">
-              <div class="bc-stat-label">
-                ${ICONS.CAM}
-                Stream
-              </div>
-
-              <div
-                class="bc-stat-value"
-                id="bc-stream-value"
-              >
-                0h
-              </div>
-
-              <div
-                class="bc-stat-sub"
-                id="bc-stream-sub"
-              >
-                idle — not running
-              </div>
-            </div>
           </div>
 
           <div class="bc-controls">
@@ -993,19 +899,6 @@
               <input
                 type="number"
                 id="bc-time-target"
-                value="300"
-                min="1"
-              >
-            </div>
-
-            <div class="bc-row">
-              <span class="bc-row-label">
-                Stream target (hours)
-              </span>
-
-              <input
-                type="number"
-                id="bc-stream-target"
                 value="300"
                 min="1"
               >
@@ -1046,7 +939,6 @@
               class="bc-btn time"
               id="bc-time-btn"
             >
-              ${ICONS.TROPHY}
               <span id="bc-time-btn-text">
                 TIME
               </span>
@@ -1057,20 +949,8 @@
               class="bc-btn variety"
               id="bc-variety-btn"
             >
-              ${ICONS.BOLT}
               <span id="bc-variety-btn-text">
                 VARIETY
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="bc-btn stream"
-              id="bc-stream-btn"
-            >
-              ${ICONS.CAM}
-              <span id="bc-stream-btn-text">
-                STREAM
               </span>
             </button>
           </div>
@@ -1346,25 +1226,6 @@
           minutes,
         );
       };
-
-      document.getElementById(
-        "bc-stream-btn",
-      ).onclick = async () => {
-        const target = Math.max(
-          1,
-          Math.floor(
-            Number(
-              document.getElementById(
-                "bc-stream-target",
-              ).value,
-            ) || 300,
-          ),
-        );
-
-        await Farmer.startStream(
-          target,
-        );
-      };
     },
 
     startTicker() {
@@ -1391,12 +1252,6 @@
               Farmer.activeGameName,
             )}…`,
           );
-        } else if (mode === "STREAM") {
-          this.setStat(
-            "stream",
-            `${Farmer.streamHoursCredited}h`,
-            "live stream attached…",
-          );
         }
       }, 1000);
     },
@@ -1406,18 +1261,14 @@
         document.getElementById(
           key === "time"
             ? "bc-time-value"
-            : key === "variety"
-              ? "bc-variety-value"
-              : "bc-stream-value",
+            : "bc-variety-value",
         );
 
       const subEl =
         document.getElementById(
           key === "time"
             ? "bc-time-sub"
-            : key === "variety"
-              ? "bc-variety-sub"
-              : "bc-stream-sub",
+            : "bc-variety-sub",
         );
 
       if (valueEl && value != null) {
@@ -1438,11 +1289,6 @@
           "bc-variety-btn",
         );
 
-      const streamBtn =
-        document.getElementById(
-          "bc-stream-btn",
-        );
-
       const timeText =
         document.getElementById(
           "bc-time-btn-text",
@@ -1453,14 +1299,8 @@
           "bc-variety-btn-text",
         );
 
-      const streamText =
-        document.getElementById(
-          "bc-stream-btn-text",
-        );
-
       timeBtn.disabled = mode !== null;
       varietyBtn.disabled = mode !== null;
-      streamBtn.disabled = mode !== null;
 
       timeText.textContent =
         mode === "GAME_TIME"
@@ -1471,11 +1311,6 @@
         mode === "VARIETY"
           ? "FARMING…"
           : "VARIETY";
-
-      streamText.textContent =
-        mode === "STREAM"
-          ? "FARMING…"
-          : "STREAM";
     },
 
     log(msg, type = "info") {
@@ -1699,7 +1534,6 @@
     Dispatcher: null,
     RunningGameStore: null,
     SuperProps: null,
-    StreamingStore: null,
   };
 
   function discoverMods() {
@@ -1879,8 +1713,6 @@
     Mods.RunningGameStore =
       findStore("RunningGameStore");
     Mods.SuperProps = findSuperProps();
-    Mods.StreamingStore =
-      findStore("ApplicationStreamingStore");
 
     if (!Mods.API) {
       throw new Error(
@@ -2102,41 +1934,6 @@
       };
     },
 
-    async postStreamEvents(session, events) {
-      const token =
-        await this.getAnalyticsToken();
-
-      await withTimeout(
-        Mods.API.post({
-          url: "/science",
-          body: {
-            token,
-            events: events.map(
-              (ev) => ({
-                type: ev.type,
-                properties: {
-                  client_track_timestamp:
-                    Date.now(),
-                  client_send_timestamp:
-                    Date.now(),
-                  client_heartbeat_session_id:
-                    session.heartbeatSessionId,
-                  launch_signature:
-                    session.launchSignature,
-                  event_sequence_number:
-                    ++this.sequence,
-                  client_app_state: "focused",
-                  ...ev.properties,
-                },
-              }),
-            ),
-          },
-        }),
-        SYS.REQUEST_TIMEOUT,
-        "POST /science (stream)",
-      );
-    },
-
     async creditPlaytime(
       game,
       durationMs,
@@ -2264,7 +2061,6 @@
     activeGameName: "—",
     gamesCredited: 0,
     hoursCreditedMs: 0,
-    streamHoursCredited: 0,
     abortToken: 0,
     cursor: 0,
 
@@ -2571,268 +2367,6 @@
       }
     },
 
-    activeLiveStream() {
-      try {
-        const stream =
-          Mods.StreamingStore?.getCurrentUserActiveStream?.();
-
-        if (!stream) {
-          return null;
-        }
-
-        const channelId =
-          stream.channelId ??
-          stream.channel_id;
-
-        if (
-          typeof channelId !==
-            "string" ||
-          channelId === ""
-        ) {
-          return null;
-        }
-
-        const guildId = String(
-          stream.guildId ??
-            stream.guild_id ??
-            "0",
-        );
-
-        const viewers =
-          Mods.StreamingStore?.getViewerIds?.(
-            stream,
-          )?.length ?? 0;
-
-        return {
-          location: {
-            guildId,
-            channelId:
-              String(channelId),
-          },
-          viewers,
-        };
-      } catch (_) {
-        return null;
-      }
-    },
-
-    async runStream(
-      targetHours,
-    ) {
-      const live =
-        this.activeLiveStream();
-
-      if (!live) {
-        Logger.log(
-          "[Stream] You are not live. Open a voice channel and press Go Live (screenshare) first.",
-          "err",
-        );
-
-        return;
-      }
-
-      if (live.viewers < 1) {
-        Logger.log(
-          "[Stream] Nobody is watching. Hours only count with a viewer registered on the stream — have another account join and watch, then restart STREAM FARM.",
-          "err",
-        );
-
-        return;
-      }
-
-      Logger.log(
-        `[Stream] Live session detected — ${live.viewers} viewer(s). Engine attached.`,
-        "success",
-      );
-
-      const session = {
-        heartbeatSessionId:
-          Science.uuid(),
-        launchSignature:
-          Science.uuid(),
-      };
-
-      const streamProps = {
-        guild_id:
-          live.location.guildId,
-        channel_id:
-          live.location.channelId,
-        channel_type: 2,
-      };
-
-      await Science.postStreamEvents(
-        session,
-        [
-          {
-            type: "media_session_joined",
-            properties: {
-              ...streamProps,
-            },
-          },
-
-          {
-            type: "video_stream_started",
-            properties: {
-              ...streamProps,
-            },
-          },
-        ],
-      );
-
-      let creditedHours = 0;
-
-      let failures = 0;
-
-      while (
-        RUNTIME.running &&
-        creditedHours < targetHours
-      ) {
-        const claimHours =
-          Math.min(
-            CONFIG.STREAM_HOURS_PER_TICK,
-            targetHours - creditedHours,
-          );
-
-        try {
-          await Science.postStreamEvents(
-            session,
-            [
-              {
-                type: "video_stream_heartbeat",
-                properties: {
-                  ...streamProps,
-                  duration_tracked_ms:
-                    claimHours * 3_600_000,
-                  total_duration_ms:
-                    (creditedHours +
-                      claimHours) *
-                    3_600_000,
-                },
-              },
-            ],
-          );
-
-          failures = 0;
-
-          creditedHours += claimHours;
-
-          this.streamHoursCredited =
-            creditedHours;
-
-          Logger.log(
-            `[Stream] +${claimHours}h → total ${creditedHours.toLocaleString()}h claimed.`,
-            "success",
-          );
-
-          Logger.setStat(
-            "stream",
-            `${creditedHours}h`,
-            `live — ${live.viewers} viewer(s)`,
-          );
-        } catch (e) {
-          failures++;
-
-          Logger.log(
-            `[Stream] Heartbeat failed ${failures}/${CONFIG.MAX_STREAM_FAILURES}: ${
-              e?.message ?? e
-            }`,
-            "warn",
-          );
-
-          if (
-            failures >=
-            CONFIG.MAX_STREAM_FAILURES
-          ) {
-            Logger.log(
-              "[Stream] Aborting after repeated heartbeat failures.",
-              "err",
-            );
-
-            break;
-          }
-        }
-
-        if (creditedHours >= targetHours) {
-          break;
-        }
-
-        await sleep(
-          CONFIG.STREAM_TICK_MS,
-        );
-      }
-
-      try {
-        await Science.postStreamEvents(
-          session,
-          [
-            {
-              type: "video_stream_ended",
-              properties: {
-                ...streamProps,
-                duration_ms:
-                  creditedHours *
-                  3_600_000,
-              },
-            },
-          ],
-        );
-      } catch (_) {}
-
-      if (
-        RUNTIME.running &&
-        creditedHours >= targetHours
-      ) {
-        Logger.log(
-          `[Stream] Done — ${creditedHours.toLocaleString()}h claimed. Badge levels up on Discord's next nightly pass (≤24h).`,
-          "success",
-        );
-
-        Sound.play("done");
-      }
-    },
-
-    async startStream(
-      targetHours,
-    ) {
-      if (this.mode) {
-        Logger.log(
-          "[Farmer] Already running.",
-          "warn",
-        );
-
-        return;
-      }
-
-      this.mode = "STREAM";
-
-      this.streamHoursCredited = 0;
-
-      Logger.setButtons("STREAM");
-
-      Logger.divider(
-        `STREAM FARM — TARGET ${targetHours.toLocaleString()}H`,
-      );
-
-      Logger.setStat(
-        "stream",
-        "0h",
-        "checking live session…",
-      );
-
-      Logger.log(
-        `[Stream] Starting Stream farm — target ${targetHours.toLocaleString()}h. Requires being live with a viewer.`,
-        "info",
-      );
-
-      try {
-        await this.runStream(
-          targetHours,
-        );
-      } finally {
-        this.finish();
-      }
-    },
-
     async startVariety(
       games,
       minutesPerGame,
@@ -2905,14 +2439,6 @@
         "time",
         `${fmtHours(this.hoursCreditedMs)}h`,
         "done — waiting",
-      );
-
-      Logger.setStat(
-        "stream",
-        `${this.streamHoursCredited}h`,
-        this.streamHoursCredited > 0
-          ? "claimed this run"
-          : "idle — not running",
       );
 
       Logger.setStat(
@@ -2996,7 +2522,7 @@
     }
 
     Logger.log(
-      "[System] Ready. TIME + VARIETY run anytime. STREAM FARM requires you to be live in a voice channel with a viewer watching. Discord applies progress nightly (~24h).",
+      "[System] Ready. TIME + VARIETY run anytime. Discord applies progress nightly (~24h).",
       "info",
     );
   }
