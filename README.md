@@ -18,6 +18,12 @@
 - Badges do **not** update instantly it takes 24 to 48 hours.
 
 ---
+## Preview 
+
+<img width="1213" height="815" alt="brave_4NkWZEFs1G" src="https://github.com/user-attachments/assets/023e6ab6-428d-423a-b312-5e3bf5be567a" />
+
+
+---
 
 ## Disclaimer
 
