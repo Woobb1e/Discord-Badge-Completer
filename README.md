@@ -6,7 +6,7 @@
 2. Open `%appdata%\discord\settings.json`, add the line below, save, and restart Discord:
 
    ```json
-   "DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING": true
+   "DANGEROUS_ENABLE_DEVTOOLS_ONLY_ENABLE_IF_YOU_KNOW_WHAT_YOURE_DOING": true,
    ```
 
 3. Press **Ctrl + Shift + I** to open the console, type `allow pasting`, and press Enter.
